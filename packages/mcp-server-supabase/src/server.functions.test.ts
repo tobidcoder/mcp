@@ -119,6 +119,24 @@ describe('tools', () => {
     ]);
   });
 
+  test('get edge function explains how to resolve a 401', async () => {
+    const { callTool } = await setup();
+    harness.mockServer!.use(
+      http.get(`${API_URL}/v1/projects/:ref/functions/:slug`, () =>
+        HttpResponse.json({ message: 'Unauthorized' }, { status: 401 })
+      )
+    );
+    await expect(
+      callTool({
+        name: 'get_edge_function',
+        arguments: { project_id: 'test-project', function_slug: 'hello' },
+      })
+    ).rejects.toMatchObject({
+      name: 'Error',
+      message: expect.stringContaining('Please provide a valid access token'),
+    });
+  });
+
   test('get edge function', async () => {
     const { callTool } = await setup();
 
